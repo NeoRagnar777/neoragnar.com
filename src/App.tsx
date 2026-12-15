@@ -10,8 +10,9 @@ import { Builds } from '@/components/sections/Builds'
 import { Stats } from '@/components/sections/Stats'
 import { Terminal } from '@/components/sections/Terminal'
 import { ContactFooter } from '@/components/sections/ContactFooter'
+import { EaStorePage } from '@/components/ea/EaStorePage'
 
-function App() {
+function PortfolioHome() {
   const [booting, setBooting] = useState(true)
   const handleBootDone = useCallback(() => setBooting(false), [])
 
@@ -43,6 +44,36 @@ function App() {
       </div>
     </>
   )
+}
+
+function App() {
+  const pathname = window.location.pathname
+  const isEaStore = pathname === '/ea' || pathname === '/ea/'
+
+  useEffect(() => {
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+
+    if (isEaStore) {
+      document.title = 'RAGNAR EA // MetaTrader 5 Expert Advisor'
+      description?.setAttribute(
+        'content',
+        'License RAGNAR EA for MetaTrader 5 with a one-time lifetime payment or a flexible monthly subscription.',
+      )
+      return
+    }
+
+    document.title = 'NeoRagnar // Build Signal'
+    description?.setAttribute(
+      'content',
+      'NeoRagnar — pseudonymous builder. Apps, websites, SaaS, browser extensions, dev tools, automations. Shipped from the shadows.',
+    )
+  }, [isEaStore])
+
+  if (isEaStore) {
+    return <EaStorePage />
+  }
+
+  return <PortfolioHome />
 }
 
 export default App

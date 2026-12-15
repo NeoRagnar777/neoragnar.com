@@ -88,6 +88,17 @@ export function Navbar() {
         {/* divider */}
         <span className="mx-1 hidden h-5 w-px bg-stroke sm:block" />
 
+        {/* EA storefront — kept visible at every breakpoint */}
+        <a
+          href="/ea"
+          className="mx-1 rounded-full border border-signal/30 bg-signal/10 px-3 py-1.5 text-xs font-medium text-signal transition-colors hover:border-signal/60 hover:bg-signal/20 sm:px-4 sm:py-2 sm:text-sm"
+        >
+          EA Store
+        </a>
+
+        {/* divider */}
+        <span className="mx-1 hidden h-5 w-px bg-stroke sm:block" />
+
         {/* get in touch */}
         <a href="#contact" className="group/cta relative ml-1 inline-flex rounded-full">
           <span className="accent-gradient absolute -inset-px rounded-full opacity-0 transition-opacity duration-300 group-hover/cta:opacity-100" />
