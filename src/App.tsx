@@ -10,9 +10,14 @@ import { Builds } from '@/components/sections/Builds'
 import { Stats } from '@/components/sections/Stats'
 import { Terminal } from '@/components/sections/Terminal'
 import { ContactFooter } from '@/components/sections/ContactFooter'
+import { EAPage } from '@/pages/EAPage'
+import { EA } from '@/lib/ea-content'
+
+/** Path-based micro-router — the site is static, nginx falls back to index.html. */
+const isEAPage = window.location.pathname.replace(/\/+$/, '') === EA.path
 
 function App() {
-  const [booting, setBooting] = useState(true)
+  const [booting, setBooting] = useState(!isEAPage)
   const handleBootDone = useCallback(() => setBooting(false), [])
 
   // Lock scroll while the boot sequence runs.
@@ -22,6 +27,8 @@ function App() {
       document.body.style.overflow = ''
     }
   }, [booting])
+
+  if (isEAPage) return <EAPage />
 
   return (
     <>

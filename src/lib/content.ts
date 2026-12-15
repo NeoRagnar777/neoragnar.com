@@ -28,6 +28,7 @@ export const NAV_LINKS: NavLink[] = [
   { label: 'Forge', href: '#arsenal' },
   { label: 'Builds', href: '#builds' },
   { label: 'Terminal', href: '#terminal' },
+  { label: 'NEO EA', href: '/ea' },
 ]
 
 export const SOCIALS: SocialLink[] = [

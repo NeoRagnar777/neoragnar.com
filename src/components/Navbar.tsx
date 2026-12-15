@@ -1,18 +1,35 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { NAV_LINKS } from '@/lib/content'
+import type { NavLink } from '@/lib/types'
 import { cn } from '@/components/ui/cn'
 
-const SECTION_IDS = NAV_LINKS.map((l) => l.href.replace('#', ''))
+type Props = {
+  /** nav links; hash links get in-view highlighting, plain paths don't */
+  links?: NavLink[]
+  /** where the NR logo points */
+  homeHref?: string
+  /** right-hand CTA pill */
+  cta?: NavLink
+}
 
 /**
  * Fixed floating pill nav. Tracks scroll for an elevated state and uses a
  * single IntersectionObserver to highlight the in-view section. Link group is
  * hidden below sm: to stay compact on mobile.
  */
-export function Navbar() {
+export function Navbar({
+  links = NAV_LINKS,
+  homeHref = '#hero',
+  cta = { label: 'Get in touch', href: '#contact' },
+}: Props) {
+  // joined string keeps the observer effect's dependency statically checkable
+  const sectionKey = links
+    .filter((l) => l.href.startsWith('#'))
+    .map((l) => l.href.slice(1))
+    .join(',')
   const [scrolled, setScrolled] = useState(false)
-  const [active, setActive] = useState(SECTION_IDS[0])
+  const [active, setActive] = useState(sectionKey.split(',')[0])
 
   // elevate the pill once scrolled past the hero
   useEffect(() => {
@@ -24,9 +41,10 @@ export function Navbar() {
 
   // highlight the section currently in view
   useEffect(() => {
-    const sections = SECTION_IDS.map((id) => document.getElementById(id)).filter(
-      (el): el is HTMLElement => el !== null,
-    )
+    const sections = sectionKey
+      .split(',')
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null)
     if (sections.length === 0) return
 
     const observer = new IntersectionObserver(
@@ -39,7 +57,7 @@ export function Navbar() {
     )
     sections.forEach((s) => observer.observe(s))
     return () => observer.disconnect()
-  }, [])
+  }, [sectionKey])
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 flex justify-center px-4 pt-4 md:pt-6">
@@ -51,7 +69,7 @@ export function Navbar() {
       >
         {/* logo */}
         <a
-          href="#hero"
+          href={homeHref}
           className="accent-gradient group/logo grid h-9 w-9 place-items-center rounded-full p-px transition-transform duration-300 hover:scale-110"
           aria-label="NeoRagnar — home"
         >
@@ -65,9 +83,8 @@ export function Navbar() {
 
         {/* links */}
         <div className="hidden items-center sm:flex">
-          {NAV_LINKS.map((link) => {
-            const id = link.href.replace('#', '')
-            const isActive = active === id
+          {links.map((link) => {
+            const isActive = link.href.startsWith('#') && active === link.href.slice(1)
             return (
               <a
                 key={link.href}
@@ -88,11 +105,11 @@ export function Navbar() {
         {/* divider */}
         <span className="mx-1 hidden h-5 w-px bg-stroke sm:block" />
 
-        {/* get in touch */}
-        <a href="#contact" className="group/cta relative ml-1 inline-flex rounded-full">
+        {/* CTA */}
+        <a href={cta.href} className="group/cta relative ml-1 inline-flex rounded-full">
           <span className="accent-gradient absolute -inset-px rounded-full opacity-0 transition-opacity duration-300 group-hover/cta:opacity-100" />
           <span className="relative z-10 inline-flex items-center gap-1 rounded-full bg-surface px-3 py-1.5 text-xs text-text sm:px-4 sm:py-2 sm:text-sm">
-            Get in touch
+            {cta.label}
             <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
           </span>
         </a>
