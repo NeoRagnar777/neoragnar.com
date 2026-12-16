@@ -1,0 +1,99 @@
+---
+import '@/styles/global.css'
+import { SITE, ANALYTICS } from '@/config/site'
+import Header from '@/components/Header.astro'
+import Footer from '@/components/Footer.astro'
+
+type Props = {
+  title: string
+  description: string
+  /** Path of a generated OG image, e.g. /og/products/protector.png */
+  ogImage?: string
+  ogType?: 'website' | 'article' | 'product'
+  /** schema.org objects; rendered as JSON-LD. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[]
+  noindex?: boolean
+  /** Use the bare title instead of "title · Neo Ragnar". */
+  rawTitle?: boolean
+}
+
+const { title, description, ogImage = SITE.ogDefault, ogType = 'website', jsonLd, noindex = false, rawTitle = false } =
+  Astro.props
+
+const fullTitle = rawTitle ? title : `${title} · ${SITE.name}`
+const canonical = new URL(Astro.url.pathname, SITE.url).toString()
+const ogUrl = new URL(ogImage, SITE.url).toString()
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
+const ldJson = ld.map((o) => JSON.stringify({ '@context': 'https://schema.org', ...o }).replace(/</g, '\\u003c'))
+---
+
+<!doctype html>
+<html lang={SITE.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="theme-color" content="#090909" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={ogType === 'product' ? 'product' : ogType} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+
+    {ldJson.map((json) => <script type="application/ld+json" is:inline set:html={json} />)}
+
+    {
+      ANALYTICS.provider === 'plausible' && ANALYTICS.siteId && (
+        <script
+          is:inline
+          defer
+          data-domain={ANALYTICS.siteId}
+          src={ANALYTICS.scriptUrl || 'https://plausible.io/js/script.js'}
+        />
+      )
+    }
+    {
+      ANALYTICS.provider === 'umami' && ANALYTICS.siteId && ANALYTICS.scriptUrl && (
+        <script is:inline defer data-website-id={ANALYTICS.siteId} src={ANALYTICS.scriptUrl} />
+      )
+    }
+    {
+      ANALYTICS.provider === 'cloudflare' && ANALYTICS.siteId && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: ANALYTICS.siteId })}
+        />
+      )
+    }
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-fg focus:px-5 focus:py-3 focus:text-bg"
+      >Skip to content</a
+    >
+    <Header />
+    <main id="main" tabindex="-1" class="flex-1 outline-none">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

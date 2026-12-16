@@ -1,0 +1,162 @@
+---
+/* Original, generated diagrams for each kind of tool. They show the MECHANISM
+   (what the tool does to a position), never results, and are labelled as
+   illustrations. Colours carry meaning: neon = price, hot = loss limit / stop,
+   safe = protected level, grey = entry/reference. */
+type Variant = 'protector' | 'trailing' | 'breakeven' | 'partials' | 'hud'
+type Props = { variant: Variant; title?: string; class?: string; compact?: boolean; animate?: boolean }
+const { variant, title, class: cls = '', compact = false, animate = false } = Astro.props
+
+const W = 640
+const H = 380
+
+// deterministic price paths (x 40..600, y top=0)
+const path = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ')
+
+const protectorEquity: [number, number][] = [
+  [40, 120], [80, 112], [110, 128], [150, 118], [185, 150], [220, 142], [255, 176], [290, 168], [320, 205], [350, 214], [372, 246],
+]
+const trailPrice: [number, number][] = [
+  [40, 270], [80, 262], [110, 248], [140, 252], [175, 222], [205, 228], [240, 196], [270, 204], [305, 168], [335, 176], [370, 140], [405, 150], [440, 118], [470, 132], [505, 112], [540, 150], [570, 168], [600, 160],
+]
+// stepped stop: follows the max price minus 70, only upward, after start at x=175
+const trailStop: [number, number][] = [
+  [40, 320], [175, 320], [175, 292], [240, 292], [240, 266], [305, 266], [305, 238], [370, 238], [370, 210], [440, 210], [440, 188], [505, 188], [505, 182], [600, 182],
+]
+const bePrice: [number, number][] = [
+  [40, 250], [80, 244], [120, 256], [160, 228], [200, 214], [240, 220], [280, 186], [320, 170], [360, 176], [400, 140], [440, 128], [480, 136], [520, 104], [560, 96], [600, 104],
+]
+const labels: Record<Variant, string> = {
+  protector: 'EQUITY GUARD',
+  trailing: 'TRAILING STOP',
+  breakeven: 'BREAK-EVEN + PARTIALS',
+  partials: 'PARTIAL CLOSES',
+  hud: 'POSITION HUD',
+}
+const aria: Record<Variant, string> = {
+  protector:
+    'Diagram: account equity falls to a daily-loss floor; at the floor every position is closed and the account is locked until the next reset.',
+  trailing: 'Diagram: price rises in steps; once the start distance is reached the stop-loss follows behind price and only ever moves up.',
+  breakeven:
+    'Diagram: at the break-even trigger the stop moves from below entry to entry plus an offset; parts of the position are closed at two targets.',
+  partials: 'Diagram: parts of a position are closed at preset targets while the remainder keeps running.',
+  hud: 'Diagram: an on-chart panel listing open risk, distance to stop and target, and the day’s result against a daily limit.',
+}
+---
+
+<figure class:list={['hud hud-scan overflow-hidden', cls]} aria-label={title ?? aria[variant]}>
+  <svg viewBox={`0 0 ${W} ${H}`} class="relative z-0 block h-auto w-full" role="img" aria-hidden="false">
+    <title>{title ?? aria[variant]}</title>
+    <defs>
+      <pattern id={`g-${variant}`} width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M40 0H0V40" fill="none" stroke="rgba(62,230,255,0.06)" stroke-width="1"></path>
+      </pattern>
+      <linearGradient id={`fill-${variant}`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3ee6ff" stop-opacity="0.16"></stop>
+        <stop offset="1" stop-color="#3ee6ff" stop-opacity="0"></stop>
+      </linearGradient>
+    </defs>
+    <rect width={W} height={H} fill={`url(#g-${variant})`}></rect>
+
+    <!-- HUD chrome -->
+    <g font-family="Geist Mono Variable, ui-monospace, monospace" font-size="11" letter-spacing="1">
+      <text x="24" y="30" fill="#3ee6ff">// {labels[variant]}</text>
+      {!compact && <text x={W - 24} y="30" fill="#808080" text-anchor="end">ILLUSTRATION · NOT TRADING DATA</text>}
+      <path d={`M24 ${H - 24}h14M24 ${H - 24}v-14`} stroke="#3ee6ff" stroke-width="1.5" fill="none"></path>
+      <path d={`M${W - 24} ${H - 24}h-14M${W - 24} ${H - 24}v-14`} stroke="#3ee6ff" stroke-width="1.5" fill="none"></path>
+    </g>
+
+    {
+      variant === 'protector' && (
+        <g font-family="Geist Mono Variable, ui-monospace, monospace" font-size="11">
+          <line x1="40" y1="120" x2="600" y2="120" stroke="#8f8f8f" stroke-dasharray="3 5" />
+          <text x="604" y="116" fill="#8f8f8f" text-anchor="end">DAY START EQUITY</text>
+          <line x1="40" y1="246" x2="600" y2="246" stroke="#ff3d8b" stroke-width="1.5" stroke-dasharray="8 5" />
+          <text x="604" y="268" fill="#ff3d8b" text-anchor="end">DAILY LOSS LIMIT −4%</text>
+          <path d={path(protectorEquity) + ` L372 ${H - 40} L40 ${H - 40} Z`} fill={`url(#fill-${variant})`} />
+          <path d={path(protectorEquity)} fill="none" stroke="#3ee6ff" stroke-width="2.5" class:list={[animate && 'draw']} style="--len:520" />
+          <path d="M372 246 H600" stroke="#8dff6a" stroke-width="2.5" />
+          <circle cx="372" cy="246" r="6" fill="#090909" stroke="#ff3d8b" stroke-width="2" />
+          <g transform="translate(392 176)">
+            <rect width="190" height="50" fill="#111" stroke="#ff3d8b" />
+            <text x="12" y="20" fill="#ff3d8b">LIMIT HIT → CLOSE ALL</text>
+            <text x="12" y="38" fill="#8dff6a">LOCKED UNTIL RESET</text>
+          </g>
+          <text x="40" y="350" fill="#808080">equity</text>
+        </g>
+      )
+    }
+
+    {
+      variant === 'trailing' && (
+        <g font-family="Geist Mono Variable, ui-monospace, monospace" font-size="11">
+          <line x1="40" y1="270" x2="600" y2="270" stroke="#8f8f8f" stroke-dasharray="3 5" />
+          <text x="44" y="290" fill="#8f8f8f">ENTRY</text>
+          <line x1="175" y1="60" x2="175" y2="340" stroke="#3ee6ff" stroke-opacity="0.35" stroke-dasharray="2 4" />
+          <text x="181" y="72" fill="#3ee6ff">START DISTANCE REACHED</text>
+          <path d={path(trailPrice)} fill="none" stroke="#3ee6ff" stroke-width="2.5" class:list={[animate && 'draw']} style="--len:900" />
+          <path d={path(trailStop)} fill="none" stroke="#8dff6a" stroke-width="2" />
+          <text x="604" y="200" fill="#8dff6a" text-anchor="end">STOP-LOSS (ONLY MOVES UP)</text>
+          <circle cx="570" cy="168" r="5" fill="#090909" stroke="#8dff6a" stroke-width="2" />
+          <text x="40" y="350" fill="#808080">price · buy position</text>
+        </g>
+      )
+    }
+
+    {
+      (variant === 'breakeven' || variant === 'partials') && (
+        <g font-family="Geist Mono Variable, ui-monospace, monospace" font-size="11">
+          <line x1="40" y1="250" x2="600" y2="250" stroke="#8f8f8f" stroke-dasharray="3 5" />
+          <text x="44" y="270" fill="#8f8f8f">ENTRY</text>
+          <path d="M40 310 H280" stroke="#ff3d8b" stroke-width="2" />
+          <text x="44" y="330" fill="#ff3d8b">INITIAL STOP</text>
+          <path d="M280 310 V242 H600" stroke="#8dff6a" stroke-width="2" fill="none" />
+          <text x="604" y="236" fill="#8dff6a" text-anchor="end">STOP → ENTRY + OFFSET</text>
+          <line x1="280" y1="60" x2="280" y2="340" stroke="#3ee6ff" stroke-opacity="0.35" stroke-dasharray="2 4" />
+          <text x="286" y="72" fill="#3ee6ff">BREAK-EVEN TRIGGER</text>
+          <path d={path(bePrice)} fill="none" stroke="#3ee6ff" stroke-width="2.5" class:list={[animate && 'draw']} style="--len:800" />
+          <line x1="40" y1="140" x2="600" y2="140" stroke="#ffc23d" stroke-opacity="0.6" stroke-dasharray="6 6" />
+          <line x1="40" y1="100" x2="600" y2="100" stroke="#ffc23d" stroke-opacity="0.6" stroke-dasharray="6 6" />
+          <g transform="translate(400 140)">
+            <circle r="5" fill="#090909" stroke="#ffc23d" stroke-width="2" />
+            <text x="-10" y="-12" fill="#ffc23d" text-anchor="end">TP1 · CLOSE 50%</text>
+          </g>
+          <g transform="translate(520 104)">
+            <circle r="5" fill="#090909" stroke="#ffc23d" stroke-width="2" />
+            <text x="-10" y="-14" fill="#ffc23d" text-anchor="end">TP2 · CLOSE 25%</text>
+          </g>
+          <text x="40" y="350" fill="#808080">price · buy position</text>
+        </g>
+      )
+    }
+
+    {
+      variant === 'hud' && (
+        <g font-family="Geist Mono Variable, ui-monospace, monospace" font-size="12">
+          <path d="M40 250 L90 236 L130 248 L180 210 L230 222 L280 190 L330 202 L380 168 L420 180" fill="none" stroke="#3ee6ff" stroke-opacity="0.5" stroke-width="2" />
+          <g transform="translate(300 64)">
+            <rect width="300" height="252" fill="#0d0d0d" stroke="#2c2c2c" />
+            <path d="M0 0h12M0 0v12M300 252h-12M300 252v-12" stroke="#3ee6ff" stroke-width="1.5" />
+            <text x="16" y="28" fill="#3ee6ff">POSITION · BUY 0.50</text>
+            <line x1="16" y1="42" x2="284" y2="42" stroke="#222" />
+            <text x="16" y="66" fill="#8f8f8f">OPEN RISK</text>
+            <text x="284" y="66" fill="#ffffff" text-anchor="end">0.8% · 1.0R</text>
+            <text x="16" y="92" fill="#8f8f8f">TO STOP</text>
+            <text x="284" y="92" fill="#ff3d8b" text-anchor="end">−180 pts</text>
+            <text x="16" y="118" fill="#8f8f8f">TO TARGET</text>
+            <text x="284" y="118" fill="#8dff6a" text-anchor="end">+360 pts · 2.0R</text>
+            <line x1="16" y1="134" x2="284" y2="134" stroke="#222" />
+            <text x="16" y="158" fill="#8f8f8f">DAY RESULT vs LIMIT</text>
+            <rect x="16" y="172" width="268" height="6" fill="#181818" />
+            <rect x="16" y="172" width="96" height="6" fill="#ffc23d" />
+            <text x="16" y="200" fill="#808080">sample values</text>
+            <text x="284" y="200" fill="#ffc23d" text-anchor="end">36% of limit used</text>
+            <text x="16" y="232" fill="#808080">display only · no trading</text>
+          </g>
+          <text x="40" y="350" fill="#808080">chart</text>
+        </g>
+      )
+    }
+  </svg>
+  {!compact && <span class="scan-sweep" aria-hidden="true"></span>}
+</figure>

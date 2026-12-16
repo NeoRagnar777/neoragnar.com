@@ -1,0 +1,15 @@
+---
+import Base from '@/layouts/Base.astro'
+import SectionHead from '@/components/SectionHead.astro'
+---
+
+<Base title="Checkout cancelled" description="Your checkout was cancelled. No payment was taken." noindex>
+  <section class="container-site max-w-3xl py-14 md:py-20">
+    <SectionHead as="h1" size="h1" eyebrow="Checkout" title="Checkout cancelled." sub="No payment was taken." />
+    <p class="mt-6 text-fg-2">Your cart is still saved in this browser.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/cart/" class="btn btn-primary">Back to cart</a>
+      <a href="/support/" class="btn btn-secondary">Ask a question</a>
+    </div>
+  </section>
+</Base>

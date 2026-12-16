@@ -1,0 +1,67 @@
+/* Neo Ragnar design tokens. Source of truth: /design/tokens.json — keep both in step.
+   Contrast ratios are measured against --nr-bg (#090909). */
+:root {
+  /* mono base */
+  --nr-bg: #090909;
+  --nr-surface: #111111;
+  --nr-raised: #181818;
+  --nr-strong: #212121;
+  --nr-control: #141414;
+  --nr-fg: #ffffff; /* 19.9:1 */
+  --nr-fg-soft: #d8d8d8; /* 14.0:1 */
+  --nr-fg-2: #8f8f8f; /* 6.2:1 — subtitles, body copy on dark, inactive nav */
+  --nr-fg-muted: #808080; /* 5.0:1 (4.8 on surface) — captions and meta only */
+  --nr-primary: #ffffff;
+  --nr-on-primary: #000000;
+  --nr-border: #222222;
+  --nr-border-subtle: #181818;
+  --nr-border-muted: #2c2c2c;
+  --nr-border-strong: #8f8f8f;
+
+  /* neon layer — each colour has ONE meaning */
+  --nr-neon: #3ee6ff; /* signal: focus, active, links, price line — 13.2:1 */
+  --nr-hot: #ff3d8b; /* loss / limit / danger: stop-loss, drawdown floor — 6.0:1 */
+  --nr-safe: #8dff6a; /* protected / break-even / locked-in — 15.8:1 */
+  --nr-warn: #ffc23d; /* placeholder, draft, caution — 12.4:1 */
+  --nr-grid: rgba(62, 230, 255, 0.045);
+  --nr-glow: 0 0 0 1px rgba(62, 230, 255, 0.45), 0 0 28px -6px rgba(62, 230, 255, 0.6);
+
+  /* type */
+  --nr-font-sans: 'Inter Variable', Inter, system-ui, sans-serif;
+  --nr-font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --nr-text-display: 400 3.5rem/1.08 var(--nr-font-sans);
+  --nr-text-h1: 400 2.5rem/1.15 var(--nr-font-sans);
+  --nr-text-h2: 400 1.875rem/1.3 var(--nr-font-sans);
+  --nr-text-h3: 400 1.5rem/1.35 var(--nr-font-sans);
+  --nr-text-lead: 400 1.25rem/1.5 var(--nr-font-sans);
+  --nr-text-body: 450 1rem/1.5 var(--nr-font-sans);
+  --nr-text-body-sm: 450 0.875rem/1.5 var(--nr-font-sans);
+  --nr-text-button: 550 0.875rem/1.25 var(--nr-font-sans);
+  --nr-text-caption: 450 0.8125rem/1.5 var(--nr-font-sans);
+
+  /* space (4px base) */
+  --nr-space-1: 4px;
+  --nr-space-2: 8px;
+  --nr-space-3: 12px;
+  --nr-space-4: 16px;
+  --nr-space-5: 20px;
+  --nr-space-6: 24px;
+  --nr-space-8: 32px;
+  --nr-space-10: 40px;
+  --nr-space-12: 48px;
+  --nr-space-16: 64px;
+  --nr-space-24: 96px;
+  --nr-container: 1280px;
+
+  /* shape */
+  --nr-radius-sm: 8px;
+  --nr-radius-md: 12px;
+  --nr-radius-lg: 16px;
+  --nr-radius-full: 9999px;
+  --nr-cut: 16px;
+
+  /* motion */
+  --nr-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --nr-dur-fast: 75ms;
+  --nr-dur-base: 150ms;
+}

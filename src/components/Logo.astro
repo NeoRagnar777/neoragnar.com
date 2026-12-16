@@ -1,0 +1,13 @@
+---
+/* The Neo Ragnar mark: a single-stroke "N" with a neon entry node and a hot exit node.
+   Original artwork for this brand. */
+type Props = { class?: string }
+const { class: cls = '' } = Astro.props
+---
+
+<svg class={cls} viewBox="0 0 64 64" fill="none" aria-hidden="true" focusable="false">
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="12" fill="#090909" stroke="#2c2c2c" stroke-width="1.5"></rect>
+  <path d="M19 45V19L45 45V19" stroke="#ffffff" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"></path>
+  <rect x="15" y="15" width="8" height="8" fill="#3ee6ff"></rect>
+  <rect x="41" y="41" width="8" height="8" fill="#ff3d8b"></rect>
+</svg>

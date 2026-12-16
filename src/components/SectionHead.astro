@@ -1,0 +1,21 @@
+---
+/* Two-tone headline: first line white, second line grey, same size and weight. */
+type Props = { eyebrow?: string; index?: string; title: string; sub?: string; as?: 'h1' | 'h2'; size?: 'display' | 'h1' | 'h2'; class?: string }
+const { eyebrow, index, title, sub, as: Tag = 'h2', size = 'h2', class: cls = '' } = Astro.props
+---
+
+<div class={cls}>
+  {
+    eyebrow && (
+      <p class="eyebrow mb-5">
+        {index && <span class="idx">{index}</span>}
+        {eyebrow}
+      </p>
+    )
+  }
+  <Tag class={`t-${size} max-w-3xl`}>
+    {title}
+    {sub && <span class="sub">{sub}</span>}
+  </Tag>
+  <slot />
+</div>

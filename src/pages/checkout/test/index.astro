@@ -1,0 +1,12 @@
+---
+import Base from '@/layouts/Base.astro'
+import SectionHead from '@/components/SectionHead.astro'
+import MockCheckout from '@/components/islands/MockCheckout'
+---
+
+<Base title="Test checkout" description="Local test checkout. No real payment." noindex>
+  <section class="container-site max-w-3xl py-14 md:py-20">
+    <SectionHead as="h1" size="h1" eyebrow="Test mode" title="Test checkout." sub="Only works when the store API runs with the mock provider." />
+    <div class="mt-10"><MockCheckout client:only="react" /></div>
+  </section>
+</Base>

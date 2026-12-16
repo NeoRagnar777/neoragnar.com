@@ -1,0 +1,8 @@
+---
+import { STATUS_LABELS, type ProductStatus } from '@/lib/products'
+type Props = { status: ProductStatus }
+const { status } = Astro.props
+const cls = { draft: 'chip-warn', 'coming-soon': 'chip-warn', available: 'chip-safe', retired: '' }[status]
+---
+
+<span class:list={['chip', cls]}><span class="status-dot" aria-hidden="true"></span>{STATUS_LABELS[status]}</span>

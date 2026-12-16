@@ -1,0 +1,53 @@
+---
+import { Image } from 'astro:assets'
+import ProductVisual from './ProductVisual.astro'
+import StatusChip from './StatusChip.astro'
+import { TYPE_LABELS, TYPE_FILTER_GROUPS, formatPrice, fromPrice, productUrl, symbolLabel, type Product } from '@/lib/products'
+
+type Props = { product: Product; headingLevel?: 'h2' | 'h3' }
+const { product, headingLevel: H = 'h3' } = Astro.props
+const d = product.data
+const price = fromPrice(product)
+const priceText = price !== undefined ? `from ${formatPrice(price, d.pricing.currency)}` : 'Price at launch'
+const group = TYPE_FILTER_GROUPS.find((g) => g.types.includes(d.type))?.id ?? d.type
+const placeholder = d.status === 'coming-soon' || d.status === 'draft'
+---
+
+<article
+  class="panel panel-link group relative flex flex-col overflow-hidden"
+  data-product
+  data-type={group}
+  data-symbols={d.symbols.map((s) => s.toLowerCase()).join(',') || 'tba'}
+  data-price={price ?? ''}
+>
+  {placeholder && <div class="placeholder-stripe absolute inset-x-0 top-0 h-1.5" aria-hidden="true" />}
+  <div class="p-3 pb-0">
+    {
+      d.cover ? (
+        <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[400, 640]} sizes="(min-width: 1024px) 400px, 100vw" class="aspect-[16/9.5] w-full rounded-lg object-cover" />
+      ) : (
+        <ProductVisual variant={d.visual} compact />
+      )
+    }
+  </div>
+  <div class="flex flex-1 flex-col p-6">
+    <div class="flex flex-wrap items-center gap-2">
+      <StatusChip status={d.status} />
+      <span class="chip">{TYPE_LABELS[d.type]}</span>
+    </div>
+    <H class="mt-4 text-xl">
+      <a href={productUrl(product)} class="after:absolute after:inset-0 focus-visible:outline-none">{d.name}</a>
+    </H>
+    <p class="mt-2 text-sm text-fg-2">{d.summary}</p>
+    <dl class="mt-auto grid grid-cols-2 gap-4 pt-6 text-sm">
+      <div>
+        <dt class="mono text-xs uppercase tracking-wider text-fg-muted">Symbols</dt>
+        <dd class="mt-1">{symbolLabel(d.symbols)}</dd>
+      </div>
+      <div>
+        <dt class="mono text-xs uppercase tracking-wider text-fg-muted">Price</dt>
+        <dd class:list={['mt-1', price === undefined && 'text-fg-2']}>{priceText}</dd>
+      </div>
+    </dl>
+  </div>
+</article>

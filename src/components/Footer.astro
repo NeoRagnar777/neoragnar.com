@@ -1,0 +1,50 @@
+---
+import { FOOTER_NAV, SITE } from '@/config/site'
+import Logo from './Logo.astro'
+---
+
+<footer class="mt-24 border-t border-line">
+  <div class="container-site py-16">
+    <div class="grid grid-cols-1 gap-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+      <div class="max-w-xs">
+        <a href="/" class="flex items-center gap-3" aria-label={`${SITE.name} — home`}>
+          <Logo class="h-8 w-8" />
+          <span class="tracking-tight">{SITE.name}</span>
+        </a>
+        <p class="mt-4 text-sm text-fg-2">{SITE.tagline}</p>
+        <p class="mono mt-6 text-xs text-fg-muted"><span class="text-neon">&gt;</span> signed 777</p>
+      </div>
+      {
+        FOOTER_NAV.map((col) => (
+          <nav aria-label={col.title}>
+            <h2 class="mono text-xs uppercase tracking-[0.14em] text-fg-muted">{col.title}</h2>
+            <ul class="mt-4 space-y-3">
+              {col.links.map((l) => (
+                <li>
+                  <a href={l.href} class="text-sm text-fg-2 hover:text-fg">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div class="mt-14 border-t border-line pt-8 text-xs leading-relaxed text-fg-muted">
+      <p class="max-w-4xl">
+        <strong class="font-medium text-fg-2">Risk warning.</strong> Trading forex, CFDs and other leveraged products carries a
+        high risk of losing money. Neo Ragnar tools manage positions you open yourself: they do not decide what to trade, do not
+        give advice and cannot guarantee any outcome. A stop, a break-even move or a protection rule can be skipped or filled at a
+        worse price because of gaps, slippage, broker rules, a closed terminal or a lost connection. Read the full
+        <a href="/legal/risk-disclaimer/" class="underline hover:text-fg">risk disclaimer</a>.
+      </p>
+      <p class="mt-3">MetaTrader 5 is a product of MetaQuotes Ltd. {SITE.name} is not affiliated with or endorsed by MetaQuotes.</p>
+      <div class="mt-8 flex flex-col gap-2 sm:flex-row sm:justify-between">
+        <p>© {new Date().getFullYear()} {SITE.name}</p>
+        <p>No tracking cookies. <a href="/legal/privacy/" class="underline hover:text-fg">Privacy</a> · <a href="/legal/cookies/" class="underline hover:text-fg">Cookies</a></p>
+      </div>
+    </div>
+  </div>
+</footer>

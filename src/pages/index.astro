@@ -1,0 +1,213 @@
+---
+import { getCollection } from 'astro:content'
+import Base from '@/layouts/Base.astro'
+import SectionHead from '@/components/SectionHead.astro'
+import ProductCard from '@/components/ProductCard.astro'
+import ProductVisual from '@/components/ProductVisual.astro'
+import { SITE } from '@/config/site'
+import { getProducts } from '@/lib/products'
+
+const products = await getProducts()
+const featured = products.filter((p) => p.data.featured && p.data.status !== 'draft').slice(0, 3)
+const articles = (await getCollection('learn')).sort((a, b) => a.data.order - b.data.order).slice(0, 3)
+
+const categories = [
+  {
+    k: 'Account protection',
+    v: 'Daily-loss limits and equity floors that close and lock the account when a limit you set is reached.',
+    c: 'text-hot',
+  },
+  { k: 'Trailing stops', v: 'Stops that follow price by points, ATR or candle structure — and never move backwards.', c: 'text-safe' },
+  { k: 'Break-even & partial closes', v: 'Stop to entry plus an offset, and scale-outs at targets you fixed before the trade.', c: 'text-warn' },
+  { k: 'On-chart HUD', v: 'Open risk, distance to stop and the day’s result against your limit, on the chart.', c: 'text-neon' },
+]
+
+const process = [
+  {
+    n: '01',
+    t: 'Behaviour first',
+    d: 'Every tool starts as a behaviour table — “when this happens, it does that to the position” — before any code. That table is what you read on the product page.',
+  },
+  {
+    n: '02',
+    t: 'Built narrow',
+    d: 'One job per tool. No order-entry logic in a trade manager, no DLL calls, and every action the tool takes is written to the Experts log with the reason.',
+  },
+  {
+    n: '03',
+    t: 'Tested against the awkward cases',
+    d: 'Tick-based Strategy Tester runs in visual mode, then forward runs on demo accounts: hedging and netting accounts, symbols with odd volume steps, broker stop levels, gaps, reconnects and terminal restarts.',
+  },
+  {
+    n: '04',
+    t: 'Released with a paper trail',
+    d: 'Version numbers, a changelog entry for every change, the full input list with defaults, and .set files. Test reports are published as files, not as screenshots of a good week.',
+  },
+  {
+    n: '05',
+    t: 'Supported after the sale',
+    d: 'Installation and setup help through the support form, bug fixes shipped as updates to every license still inside its update window.',
+  },
+]
+
+const orgLd = {
+  '@type': 'Organization',
+  name: SITE.name,
+  url: SITE.url,
+  logo: `${SITE.url}/favicon.svg`,
+  description: SITE.description,
+}
+const siteLd = { '@type': 'WebSite', name: SITE.name, url: SITE.url }
+---
+
+<Base title={`${SITE.name} — MT5 trade-management tools`} rawTitle description={SITE.description} jsonLd={[orgLd, siteLd]}>
+  <!-- HERO -->
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_80%_70%_at_70%_30%,#000_20%,transparent_75%)]" aria-hidden="true"></div>
+    <div class="container-site relative grid grid-cols-1 items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.05fr_1fr]">
+      <div>
+        <p class="eyebrow">MetaTrader 5 · trade management</p>
+        <h1 class="t-display mt-6">
+          Tools that manage your trades
+          <span class="sub">and never take one.</span>
+        </h1>
+        <p class="t-lead mt-6 max-w-xl">
+          Neo Ragnar builds MetaTrader 5 tools for positions you open yourself: protection limits, trailing stops, break-even and
+          partial closes, and on-chart risk. Each tool does exactly what its page says it does — and nothing else.
+        </p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href="/products/" class="btn btn-primary btn-lg">
+            Browse the tools
+            <svg class="chev" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.5"></path></svg>
+          </a>
+          <a href="#process" class="btn btn-secondary btn-lg">How they’re built</a>
+        </div>
+        <p class="mono mt-8 text-xs text-fg-muted">
+          <span class="text-warn">●</span> First releases in development — prices and test files published at launch.
+        </p>
+      </div>
+      <div class="relative">
+        <ProductVisual variant="protector" />
+        <div class="panel mono absolute -bottom-6 left-4 right-4 hidden p-4 text-xs leading-relaxed text-fg-2 sm:block md:left-10 md:right-auto md:w-80">
+          <p><span class="text-neon">&gt;</span> rules.daily_loss = 4.0%</p>
+          <p><span class="text-neon">&gt;</span> rules.on_breach = close_all + lock</p>
+          <p><span class="text-neon">&gt;</span> rules.opens_trades = <span class="text-hot">never</span><span class="caret" aria-hidden="true"></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT IS SOLD -->
+  <section class="section">
+    <div class="container-site">
+      <SectionHead eyebrow="What we make" index="01" title="Four kinds of tool." sub="All of them work on trades you already opened." />
+      <div class="ruled mt-12 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          categories.map((c) => (
+            <div>
+              <span class:list={['mono text-xs', c.c]}>■</span>
+              <h3 class="mt-4 text-lg">{c.k}</h3>
+              <p class="mt-2 text-sm text-fg-2">{c.v}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED -->
+  <section class="section rule">
+    <div class="container-site">
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <SectionHead eyebrow="In development" index="02" title="The first releases." sub="Listed now, sold when they are ready." />
+        <a href="/products/" class="btn btn-secondary self-start md:self-auto">All tools</a>
+      </div>
+      <div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {featured.map((p) => <ProductCard product={p} />)}
+      </div>
+      <p class="notice notice-warn mt-8 max-w-3xl">
+        These products are <strong class="text-fg">not released yet</strong>. Their pages describe planned behaviour that may still
+        change. Nothing can be bought until a product is marked <em>Available</em>.
+      </p>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process" class="section rule">
+    <div class="container-site grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+      <SectionHead eyebrow="Why trust the work" index="03" title="No numbers to sell you." sub="A process you can check instead.">
+        <p class="mt-6 max-w-md text-fg-2">
+          A trade manager is judged on one thing: does it do to the position exactly what it says, every time? This is the standard
+          each release is held to before it goes on sale.
+        </p>
+      </SectionHead>
+      <ol class="border-t border-line">
+        {
+          process.map((s) => (
+            <li class="grid grid-cols-[3rem_1fr] gap-4 border-b border-line py-6">
+              <span class="mono text-sm text-neon">{s.n}</span>
+              <div>
+                <h3 class="text-lg">{s.t}</h3>
+                <p class="mt-2 text-fg-2">{s.d}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- HONESTY -->
+  <section class="section rule">
+    <div class="container-site">
+      <div class="hud p-8 md:p-12">
+        <div class="relative z-[3] grid grid-cols-1 gap-10 md:grid-cols-2">
+          <SectionHead eyebrow="What you won’t find here" title="No profit claims." sub="No win rates, no testimonials, no countdowns." />
+          <ul class="crosses text-fg-soft">
+            <li>No backtest profit figures, equity curves or win rates — these tools don’t trade, so there is nothing honest to claim.</li>
+            <li>No reviews, star ratings, customer counts or “as seen on” logos.</li>
+            <li>No timers, “only 3 left” or launch-price pressure.</li>
+            <li>No promise that a protection rule can’t be overrun by a gap, slippage or a closed terminal.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEARN -->
+  {
+    articles.length > 0 && (
+      <section class="section rule">
+        <div class="container-site">
+          <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <SectionHead eyebrow="Learn" index="04" title="Guides for MT5 trade management." sub="Free, practical, no sign-up." />
+            <a href="/learn/" class="btn btn-secondary self-start md:self-auto">All guides</a>
+          </div>
+          <div class="ruled mt-12 md:grid-cols-3">
+            {articles.map((a) => (
+              <a href={`/learn/${a.id}/`} class="group block hover:bg-surface">
+                <span class="mono text-xs uppercase tracking-wider text-fg-muted">{a.data.level}</span>
+                <h3 class="mt-3 text-lg group-hover:text-neon">{a.data.title}</h3>
+                <p class="mt-2 text-sm text-fg-2">{a.data.description}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- CLOSING -->
+  <section class="section rule">
+    <div class="container-site text-center">
+      <h2 class="t-h1 mx-auto max-w-2xl">
+        Want to know when the first tool ships?
+        <span class="sub">Open a product page and press Notify me.</span>
+      </h2>
+      <div class="mt-8 flex justify-center gap-3">
+        <a href="/products/" class="btn btn-primary btn-lg">See the tools</a>
+        <a href="/about/" class="btn btn-secondary btn-lg">About the brand</a>
+      </div>
+    </div>
+  </section>
+</Base>
