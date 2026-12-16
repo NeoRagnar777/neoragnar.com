@@ -1,0 +1,447 @@
+---
+import { render } from 'astro:content'
+import { Image } from 'astro:assets'
+import Base from '@/layouts/Base.astro'
+import ProductVisual from '@/components/ProductVisual.astro'
+import StatusChip from '@/components/StatusChip.astro'
+import NotifyForm from '@/components/islands/NotifyForm'
+import AddToCart from '@/components/islands/AddToCart'
+import { SITE, STORE } from '@/config/site'
+import {
+  accountsLabel,
+  formatDate,
+  formatPrice,
+  getProducts,
+  isoDate,
+  isPurchasable,
+  productUrl,
+  symbolLabel,
+  termLabel,
+  TYPE_LABELS,
+  type Product,
+} from '@/lib/products'
+
+export async function getStaticPaths() {
+  const products = await getProducts()
+  return products.map((product) => ({ params: { slug: product.id }, props: { product } }))
+}
+
+type Props = { product: Product }
+const { product } = Astro.props
+const d = product.data
+const { Content } = await render(product)
+const placeholder = d.status === 'coming-soon' || d.status === 'draft'
+const purchasable = isPurchasable(product)
+const canBuy = purchasable && STORE.checkoutEnabled
+const pricedPlans = d.pricing.plans.filter((p) => p.price !== undefined)
+
+const vpsText = {
+  required: 'Required',
+  recommended: 'Recommended',
+  optional: 'Optional',
+  'not-needed': 'Not needed',
+} as const
+
+const defaultInstall = [
+  'Download the .ex5 file from My purchases after checkout.',
+  'In MetaTrader 5 open File → Open Data Folder, then MQL5 → Experts, and copy the file there.',
+  'Right-click Expert Advisors in the Navigator and choose Refresh.',
+  `Tools → Options → Expert Advisors: tick “Allow algorithmic trading” and add ${SITE.url} under “Allow WebRequest for listed URL” (used for the license check).`,
+  'Drag the tool onto one chart. On the Common tab allow Algo Trading; on the Inputs tab set your values or load a .set file.',
+  'Make sure Algo Trading is on in the toolbar, then check the Experts tab for the tool’s start-up and license messages.',
+]
+const install = d.installation.length ? d.installation : defaultInstall
+
+const commonFaq = [
+  {
+    q: `Does ${d.name} open trades?`,
+    a: d.type === 'automated-ea' ? 'Yes — this is an automated EA. See How it works.' : 'No. It only acts on positions that already exist on the account, as described under How it works.',
+  },
+  {
+    q: 'How is the license tied to my account?',
+    a: 'Each license is bound to MT5 account numbers — the plan says how many live and demo accounts at a time. The first time the tool runs on an account it binds automatically if a slot is free. You can release an account and bind another on My purchases, within the yearly change limit.',
+  },
+  {
+    q: 'Does it work if my internet or terminal goes down?',
+    a: 'No tool can act while the terminal is closed or disconnected. The license check has an offline grace period, but stops and protection rules only run while MT5 is running and connected — which is why a VPS is recommended.',
+  },
+]
+const faq = [...d.faq, ...commonFaq]
+
+const sections = [
+  ['overview', 'Overview'],
+  ['how-it-works', 'How it works'],
+  ['who', 'Who it’s for'],
+  ['requirements', 'Requirements'],
+  ['settings', 'Settings'],
+  ['install', 'Installation'],
+  ['pricing', 'Price & license'],
+  ...(d.results.length ? [['results', 'Verified results'] as const] : []),
+  ['changelog', 'Changelog'],
+  ['faq', 'FAQ'],
+] as const
+
+const url = `${SITE.url}${productUrl(product)}`
+const productLd: Record<string, unknown> = {
+  '@type': 'SoftwareApplication',
+  name: d.name,
+  description: d.seo.description ?? d.summary,
+  url,
+  applicationCategory: 'FinanceApplication',
+  operatingSystem: 'Windows (MetaTrader 5)',
+  ...(d.version ? { softwareVersion: d.version } : {}),
+  brand: { '@type': 'Brand', name: SITE.name },
+}
+if (purchasable) {
+  productLd.offers = pricedPlans.map((p) => ({
+    '@type': 'Offer',
+    name: p.name,
+    price: p.price!.toFixed(2),
+    priceCurrency: d.pricing.currency,
+    availability: 'https://schema.org/InStock',
+    url,
+  }))
+}
+const crumbsLd = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Products', item: `${SITE.url}/products/` },
+    { '@type': 'ListItem', position: 2, name: d.name, item: url },
+  ],
+}
+---
+
+<Base
+  title={d.seo.title ?? `${d.name} — ${TYPE_LABELS[d.type]} for MT5`}
+  description={d.seo.description ?? d.summary}
+  ogImage={`/og/products/${product.id}.png`}
+  ogType="product"
+  jsonLd={[productLd, crumbsLd]}
+  noindex={d.status === 'draft'}
+>
+  {placeholder && <div class="placeholder-stripe h-2" aria-hidden="true" />}
+
+  <section class="container-site pt-8 md:pt-12">
+    <nav aria-label="Breadcrumb" class="mono text-xs text-fg-muted">
+      <a href="/products/" class="hover:text-fg">Products</a> <span aria-hidden="true">/</span> <span class="text-fg-2">{d.name}</span>
+    </nav>
+
+    <div class="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <StatusChip status={d.status} />
+          <span class="chip">{TYPE_LABELS[d.type]}</span>
+          {d.version && <span class="chip">v{d.version}</span>}
+        </div>
+        <h1 class="t-h1 mt-6">
+          {d.name}
+          <span class="sub">{d.tagline}</span>
+        </h1>
+        <p class="t-lead mt-6 max-w-xl">{d.summary}</p>
+
+        {
+          placeholder && (
+            <p class="notice notice-warn mt-8 max-w-xl">
+              <strong class="text-fg">Coming soon — placeholder page.</strong> This tool is in development. The behaviour below is
+              planned and may change. Price, license options, final settings and test files are published at release. It cannot be
+              bought yet.
+            </p>
+          )
+        }
+
+        <div class="panel mt-8 max-w-xl p-5 sm:p-6" id="buy">
+          {
+            canBuy ? (
+              <AddToCart
+                client:visible
+                product={product.id}
+                productName={d.name}
+                plans={pricedPlans.map((p) => ({
+                  id: p.id,
+                  name: p.name,
+                  priceText: formatPrice(p.price, d.pricing.currency)!,
+                  termText: termLabel(p),
+                  accountsText: accountsLabel(p),
+                  highlight: p.highlight,
+                }))}
+              />
+            ) : purchasable ? (
+              <p class="text-fg-2">Checkout is not open yet. Leave your email below to hear when it is.</p>
+            ) : d.status === 'retired' ? (
+              <p class="text-fg-2">This tool is retired and no longer sold. Existing licenses keep working as described in the license terms.</p>
+            ) : (
+              <NotifyForm client:visible product={product.id} productName={d.name} />
+            )
+          }
+          {purchasable && !canBuy && <div class="mt-4"><NotifyForm client:visible product={product.id} productName={d.name} /></div>}
+        </div>
+      </div>
+
+      <div class="lg:sticky lg:top-24">
+        {
+          d.cover ? (
+            <Image src={d.cover} alt={d.coverAlt ?? ''} widths={[640, 960]} sizes="(min-width: 1024px) 560px, 100vw" class="w-full rounded-xl" loading="eager" />
+          ) : (
+            <ProductVisual variant={d.visual} />
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- in-page navigation -->
+  <nav aria-label="On this page" class="sticky top-16 z-40 mt-14 border-y border-line bg-bg/95 md:top-[72px]">
+    <div class="container-site flex gap-6 overflow-x-auto py-3 text-sm [scrollbar-width:none]">
+      {sections.map(([id, label]) => <a href={`#${id}`} class="whitespace-nowrap text-fg-2 hover:text-fg">{label}</a>)}
+    </div>
+  </nav>
+
+  <div class="container-site">
+    <!-- OVERVIEW -->
+    <section id="overview" class="section grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.2fr]">
+      <h2 class="t-h2">What it does<span class="sub">in plain words.</span></h2>
+      <div>
+        <div class="prose"><Content /></div>
+        {d.highlights.length > 0 && <ul class="checks mt-8 text-fg-soft">{d.highlights.map((h) => <li>{h}</li>)}</ul>}
+        {
+          d.gallery.length > 0 && (
+            <div class="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {d.gallery.map((g) => (
+                <figure>
+                  <Image src={g.src} alt={g.alt} widths={[480, 800]} sizes="(min-width: 640px) 50vw, 100vw" class="rounded-lg border border-line" />
+                  {g.caption && <figcaption class="mt-2 text-sm text-fg-muted">{g.caption}</figcaption>}
+                </figure>
+              ))}
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section id="how-it-works" class="section rule">
+      <h2 class="t-h2">How it works<span class="sub">exactly what it does to a position.</span></h2>
+      {placeholder && <p class="mono mt-4 text-xs text-warn">PLANNED BEHAVIOUR — MAY CHANGE BEFORE RELEASE</p>}
+      {
+        d.behaviour.length ? (
+          <div class="table-wrap mt-8">
+            <table>
+              <thead>
+                <tr><th scope="col" class="w-2/5">When</th><th scope="col">It</th></tr>
+              </thead>
+              <tbody>
+                {d.behaviour.map((b) => (
+                  <tr><td class="text-fg-soft">{b.when}</td><td>{b.then}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p class="mt-6 text-fg-2">The full behaviour table is published at release.</p>
+        )
+      }
+      {
+        d.neverDoes.length > 0 && (
+          <div class="mt-10 max-w-2xl">
+            <h3 class="t-h3">What it never does</h3>
+            <ul class="crosses mt-4 text-fg-soft">{d.neverDoes.map((n) => <li>{n}</li>)}</ul>
+          </div>
+        )
+      }
+    </section>
+
+    <!-- WHO -->
+    <section id="who" class="section rule">
+      <h2 class="t-h2">Who it’s for<span class="sub">and who should skip it.</span></h2>
+      <div class="ruled mt-8 md:grid-cols-2">
+        <div>
+          <h3 class="mono text-xs uppercase tracking-wider text-safe">A good fit</h3>
+          {d.audience.for.length ? <ul class="checks mt-4">{d.audience.for.map((a) => <li>{a}</li>)}</ul> : <p class="mt-4 text-fg-2">Published at release.</p>}
+        </div>
+        <div>
+          <h3 class="mono text-xs uppercase tracking-wider text-hot">Not a fit</h3>
+          {d.audience.notFor.length ? <ul class="crosses mt-4">{d.audience.notFor.map((a) => <li>{a}</li>)}</ul> : <p class="mt-4 text-fg-2">Published at release.</p>}
+        </div>
+      </div>
+    </section>
+
+    <!-- REQUIREMENTS -->
+    <section id="requirements" class="section rule grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.2fr]">
+      <h2 class="t-h2">Requirements<span class="sub">check before you buy.</span></h2>
+      <dl class="max-w-xl">
+        <div class="kv"><dt>Platform</dt><dd>{d.requirements.platform}</dd></div>
+        <div class="kv">
+          <dt>Account type</dt>
+          <dd>{d.requirements.accountTypes.length ? d.requirements.accountTypes.map((a) => (a === 'hedging' ? 'Hedging' : 'Netting')).join(' and ') : 'Confirmed at release'}</dd>
+        </div>
+        <div class="kv"><dt>Brokers</dt><dd>{d.requirements.brokers ?? 'Any MT5 broker that allows Expert Advisors'}</dd></div>
+        <div class="kv"><dt>Minimum balance</dt><dd>{d.requirements.minBalance ?? 'None set by the tool'}</dd></div>
+        <div class="kv"><dt>Symbols</dt><dd>{symbolLabel(d.symbols)}</dd></div>
+        <div class="kv">
+          <dt>VPS</dt>
+          <dd>{d.requirements.vps ? vpsText[d.requirements.vps] : 'Recommended'}{d.requirements.vpsNote && <span class="block text-fg-2">{d.requirements.vpsNote}</span>}</dd>
+        </div>
+        {d.requirements.other.map((o) => <div class="kv"><dt>Also</dt><dd>{o}</dd></div>)}
+      </dl>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="section rule">
+      <h2 class="t-h2">Settings<span class="sub">every input, with its default.</span></h2>
+      {placeholder && d.inputs.length > 0 && <p class="mono mt-4 text-xs text-warn">PLANNED INPUTS — FINAL NAMES AND DEFAULTS PUBLISHED AT RELEASE</p>}
+      {
+        d.inputs.length ? (
+          <div class="table-wrap mt-8">
+            <table>
+              <thead>
+                <tr><th scope="col">Group</th><th scope="col">Input</th><th scope="col">Default</th><th scope="col">What it does</th></tr>
+              </thead>
+              <tbody>
+                {d.inputs.map((i) => (
+                  <tr>
+                    <td class="text-fg-2">{i.group ?? '—'}</td>
+                    <td class="mono text-fg">{i.name}</td>
+                    <td class="mono">{i.default}</td>
+                    <td class="text-fg-soft">{i.description}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p class="mt-6 text-fg-2">The full input list is published with the first release.</p>
+        )
+      }
+    </section>
+
+    <!-- INSTALL -->
+    <section id="install" class="section rule grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.2fr]">
+      <h2 class="t-h2">Installation<span class="sub">about five minutes.</span></h2>
+      <div>
+        <ol class="space-y-4">
+          {
+            install.map((step, i) => (
+              <li class="grid grid-cols-[2.5rem_1fr] gap-3">
+                <span class="mono text-sm text-neon">{String(i + 1).padStart(2, '0')}</span>
+                <span class="text-fg-soft">{step}</span>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="mt-6 text-sm text-fg-2">
+          Step-by-step with screenshots of each dialog: <a href="/learn/install-an-expert-advisor-in-mt5/" class="text-neon underline">How to install an EA in MT5</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- PRICING & LICENSE -->
+    <section id="pricing" class="section rule">
+      <h2 class="t-h2">Price & license<span class="sub">one payment, no auto-renewal.</span></h2>
+      {
+        pricedPlans.length ? (
+          <div class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {pricedPlans.map((p) => (
+              <div class:list={['panel p-6', p.highlight && 'border-neon/50']}>
+                <h3 class="text-lg">{p.name}</h3>
+                <p class="mt-3 text-3xl font-light">
+                  {formatPrice(p.price, d.pricing.currency)} <span class="text-sm text-fg-2">one-time</span>
+                </p>
+                <dl class="mt-4">
+                  <div class="kv"><dt>License</dt><dd>{termLabel(p)}</dd></div>
+                  <div class="kv"><dt>Accounts at once</dt><dd>{accountsLabel(p)}</dd></div>
+                  <div class="kv"><dt>Account changes</dt><dd>{p.accountChangesPerYear} per year, self-service</dd></div>
+                  <div class="kv"><dt>Updates</dt><dd>{p.updatesDays ? `${p.updatesDays} days` : 'While the license is valid'}</dd></div>
+                </dl>
+                {p.includes.length > 0 && <ul class="checks mt-4 text-sm">{p.includes.map((x) => <li>{x}</li>)}</ul>}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="panel placeholder-stripe mt-8 max-w-xl p-6">
+            <p class="text-fg">Price and license options are announced at release.</p>
+            <p class="mt-2 text-sm text-fg-2">Every plan will state the number of live and demo accounts, the license length, the update window and the number of self-service account changes.</p>
+          </div>
+        )
+      }
+      {d.pricing.note && <p class="mt-4 text-sm text-fg-2">{d.pricing.note}</p>}
+      <ul class="mt-8 max-w-3xl space-y-2 text-sm text-fg-2">
+        <li>Licenses are bound to MT5 account numbers and checked online, with an offline grace period. <a href="/legal/license-terms/" class="text-neon underline">License terms</a></li>
+        <li>Refunds for digital goods: <a href="/legal/refund-policy/" class="text-neon underline">refund policy</a>. Taxes are calculated at checkout.</li>
+        {d.licenseNotes.map((n) => <li>{n}</li>)}
+      </ul>
+    </section>
+
+    <!-- VERIFIED RESULTS: rendered only when the product file lists real report files -->
+    {
+      d.results.length > 0 && (
+        <section id="results" class="section rule">
+          <h2 class="t-h2">Verified results<span class="sub">full reports, as files.</span></h2>
+          <p class="mt-4 max-w-2xl text-sm text-fg-2">
+            Each entry links to the complete, unedited report. Backtests and forward tests are hypothetical or past results and do
+            not predict future results.
+          </p>
+          <ul class="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {d.results.map((r) => (
+              <li class="panel p-6">
+                <span class="chip">{{ 'backtest-report': 'Strategy Tester report', 'forward-test': 'Forward test', 'live-statement': 'Live statement', 'third-party-verified': 'Third-party verified' }[r.kind]}</span>
+                <h3 class="mt-4 text-lg">{r.title}</h3>
+                <dl class="mt-3">
+                  <div class="kv"><dt>Period</dt><dd>{r.period}</dd></div>
+                  {r.symbol && <div class="kv"><dt>Symbol</dt><dd>{r.symbol}</dd></div>}
+                  {r.broker && <div class="kv"><dt>Broker</dt><dd>{r.broker}</dd></div>}
+                  {r.accountType && <div class="kv"><dt>Account</dt><dd>{r.accountType}</dd></div>}
+                  {r.modelling && <div class="kv"><dt>Modelling</dt><dd>{r.modelling}</dd></div>}
+                </dl>
+                {r.notes && <p class="mt-3 text-sm text-fg-2">{r.notes}</p>}
+                <a href={r.file ?? r.url} class="btn btn-secondary mt-5" {...(r.url ? { rel: 'noopener', target: '_blank' } : {})}>
+                  Open the full report
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <!-- CHANGELOG -->
+    <section id="changelog" class="section rule">
+      <h2 class="t-h2">Changelog<span class="sub">every version, every change.</span></h2>
+      {
+        d.changelog.length ? (
+          <ol class="mt-8 border-l border-line">
+            {[...d.changelog].sort((a, b) => +b.date - +a.date).map((c) => (
+              <li class="relative pb-8 pl-6">
+                <span class="absolute -left-[5px] top-1.5 h-2.5 w-2.5 bg-neon" aria-hidden="true" />
+                <p class="mono text-sm">
+                  <span class="text-fg">v{c.version}</span> <time class="text-fg-muted" datetime={isoDate(c.date)}>{formatDate(c.date)}</time>
+                </p>
+                <ul class="mt-2 list-[square] space-y-1 pl-5 text-fg-soft">{c.notes.map((n) => <li>{n}</li>)}</ul>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="mt-6 text-fg-2">No releases yet. Version 1.0 will be the first entry here.</p>
+        )
+      }
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section rule grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.4fr]">
+      <h2 class="t-h2">Questions<span class="sub">answered straight.</span></h2>
+      <div class="border-t border-line">
+        {
+          faq.map((f) => (
+            <details class="group border-b border-line">
+              <summary class="flex items-center justify-between gap-4 py-5 text-fg">
+                {f.q}
+                <span class="mono text-neon transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+              </summary>
+              <p class="pb-5 text-fg-2">{f.a}</p>
+            </details>
+          ))
+        }
+        <p class="mt-6 text-sm text-fg-2">Something else? <a href="/support/" class="text-neon underline">Ask support</a>.</p>
+      </div>
+    </section>
+  </div>
+</Base>

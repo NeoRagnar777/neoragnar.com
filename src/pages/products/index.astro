@@ -1,0 +1,139 @@
+---
+import Base from '@/layouts/Base.astro'
+import SectionHead from '@/components/SectionHead.astro'
+import ProductCard from '@/components/ProductCard.astro'
+import { getProducts, TYPE_FILTER_GROUPS, productUrl } from '@/lib/products'
+import { SITE } from '@/config/site'
+
+const products = await getProducts()
+const groups = TYPE_FILTER_GROUPS.filter((g) => products.some((p) => g.types.includes(p.data.type)))
+const symbols = [...new Set(products.flatMap((p) => p.data.symbols).filter((s) => s.toLowerCase() !== 'any'))].sort()
+const hasAny = products.some((p) => p.data.symbols.some((s) => s.toLowerCase() === 'any'))
+
+const priceBands = [
+  { id: 'lt50', label: 'Under $50' },
+  { id: '50-100', label: '$50 – $100' },
+  { id: '100-200', label: '$100 – $200' },
+  { id: 'gt200', label: 'Over $200' },
+  { id: 'tba', label: 'Not priced yet' },
+]
+
+const ld = {
+  '@type': 'CollectionPage',
+  name: `Products · ${SITE.name}`,
+  url: `${SITE.url}/products/`,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE.url}${productUrl(p)}`, name: p.data.name })),
+  },
+}
+---
+
+<Base
+  title="Products"
+  description="MetaTrader 5 trade managers, account protectors and on-chart tools. Filter by type, symbol and price. None of them open trades."
+  ogImage="/og/products.png"
+  jsonLd={ld}
+>
+  <section class="container-site pb-6 pt-14 md:pt-20">
+    <SectionHead as="h1" size="h1" eyebrow="Products" title="Trade-management tools for MT5." sub="Every one of them works on trades you open yourself." />
+  </section>
+
+  <section class="container-site">
+    <form id="filters" class="panel grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_auto] lg:items-end" aria-label="Filter products">
+      <fieldset>
+        <legend class="label">Type</legend>
+        <div class="flex flex-wrap gap-2">
+          <label class="chip cursor-pointer has-[:checked]:bg-fg has-[:checked]:text-bg">
+            <input type="radio" name="type" value="" class="sr-only" checked /> All
+          </label>
+          {
+            groups.map((g) => (
+              <label class="chip cursor-pointer has-[:checked]:bg-fg has-[:checked]:text-bg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-neon">
+                <input type="radio" name="type" value={g.id} class="sr-only" /> {g.label}
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <div>
+        <label class="label" for="f-symbol">Symbol</label>
+        <select id="f-symbol" name="symbol" class="field">
+          <option value="">All symbols</option>
+          {hasAny && <option value="any">Works on any symbol</option>}
+          {symbols.map((s) => <option value={s.toLowerCase()}>{s}</option>)}
+        </select>
+      </div>
+      <div>
+        <label class="label" for="f-price">Price</label>
+        <select id="f-price" name="price" class="field">
+          <option value="">Any price</option>
+          {priceBands.map((b) => <option value={b.id}>{b.label}</option>)}
+        </select>
+      </div>
+      <button type="reset" class="btn btn-ghost">Clear</button>
+    </form>
+
+    <p class="mono mt-6 text-sm text-fg-2" role="status" aria-live="polite" id="result-count">
+      {products.length} tool{products.length === 1 ? '' : 's'}
+    </p>
+
+    <div id="grid" class="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {products.map((p) => <ProductCard product={p} headingLevel="h2" />)}
+    </div>
+    <p id="empty" class="panel mt-4 p-8 text-center text-fg-2" hidden>No tools match these filters. <button type="button" class="text-neon underline" data-clear>Clear filters</button></p>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('filters') as HTMLFormElement
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-product]')]
+  const count = document.getElementById('result-count')!
+  const empty = document.getElementById('empty')!
+
+  const inBand = (price: string, band: string) => {
+    if (!band) return true
+    if (band === 'tba') return price === ''
+    if (price === '') return false
+    const p = Number(price)
+    return band === 'lt50' ? p < 50 : band === '50-100' ? p >= 50 && p <= 100 : band === '100-200' ? p > 100 && p <= 200 : p > 200
+  }
+
+  function apply(updateUrl = true) {
+    const f = new FormData(form)
+    const type = String(f.get('type') ?? '')
+    const symbol = String(f.get('symbol') ?? '')
+    const price = String(f.get('price') ?? '')
+    let shown = 0
+    for (const c of cards) {
+      const syms = (c.dataset.symbols ?? '').split(',')
+      const ok =
+        (!type || c.dataset.type === type) &&
+        (!symbol || syms.includes(symbol) || (symbol !== 'any' && syms.includes('any'))) &&
+        inBand(c.dataset.price ?? '', price)
+      c.hidden = !ok
+      if (ok) shown++
+    }
+    count.textContent = `${shown} tool${shown === 1 ? '' : 's'}${shown !== cards.length ? ` of ${cards.length}` : ''}`
+    empty.hidden = shown !== 0
+    if (updateUrl) {
+      const q = new URLSearchParams()
+      if (type) q.set('type', type)
+      if (symbol) q.set('symbol', symbol)
+      if (price) q.set('price', price)
+      history.replaceState(null, '', q.size ? `?${q}` : location.pathname)
+    }
+  }
+
+  // restore from URL
+  const q = new URLSearchParams(location.search)
+  for (const [k, v] of q) {
+    const el = form.elements.namedItem(k)
+    if (el instanceof RadioNodeList) el.value = v
+    else if (el instanceof HTMLSelectElement) el.value = v
+  }
+  form.addEventListener('change', () => apply())
+  form.addEventListener('reset', () => setTimeout(() => apply(), 0))
+  document.querySelector('[data-clear]')?.addEventListener('click', () => form.reset())
+  apply(false)
+</script>

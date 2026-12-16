@@ -1,0 +1,47 @@
+---
+/* Paddle "default payment link" page. Paddle sends buyers here with
+   ?_ptxn=<transaction id>; Paddle.js then opens the checkout overlay.
+   Paddle.js is loaded ONLY on this page and only when a client token is set. */
+import Base from '@/layouts/Base.astro'
+import SectionHead from '@/components/SectionHead.astro'
+import { STORE } from '@/config/site'
+---
+
+<Base title="Secure payment" description="Secure payment." noindex>
+  <section class="container-site max-w-3xl py-14 md:py-20">
+    <SectionHead as="h1" size="h1" eyebrow="Payment" title="Secure payment." sub="Opening the payment form…" />
+    <p id="pay-status" class="mt-6 text-fg-2" role="status">
+      {STORE.paddleClientToken ? 'If the payment form does not open, check that pop-ups and scripts are allowed for this page.' : 'Payment is not configured on this site.'}
+    </p>
+    <a href="/cart/" class="btn btn-secondary mt-8">Back to cart</a>
+  </section>
+  {
+    STORE.paddleClientToken && (
+      <script
+        is:inline
+        src="https://cdn.paddle.com/paddle/v2/paddle.js"
+        data-token={STORE.paddleClientToken}
+        data-sandbox={STORE.paddleSandbox ? '1' : ''}
+        id="paddle-js"
+      />
+    )
+  }
+  {
+    STORE.paddleClientToken && (
+      <script is:inline>
+        (function () {
+          var tag = document.getElementById('paddle-js')
+          function start() {
+            if (!window.Paddle) return setTimeout(start, 100)
+            if (tag.dataset.sandbox) window.Paddle.Environment.set('sandbox')
+            var p = null
+            try { p = JSON.parse(sessionStorage.getItem('nr-pending-order') || 'null') } catch (e) {}
+            var success = location.origin + '/checkout/success/' + (p ? '#order=' + p.orderId + '&t=' + p.accessToken : '')
+            window.Paddle.Initialize({ token: tag.dataset.token, checkout: { settings: { successUrl: success, theme: 'dark' } } })
+          }
+          start()
+        })()
+      </script>
+    )
+  }
+</Base>

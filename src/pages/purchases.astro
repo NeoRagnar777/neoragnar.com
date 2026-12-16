@@ -1,0 +1,30 @@
+---
+import Base from '@/layouts/Base.astro'
+import SectionHead from '@/components/SectionHead.astro'
+import ManageLicenses from '@/components/islands/ManageLicenses'
+---
+
+<Base title="My purchases" description="Download your tools, see your license keys and manage which MT5 accounts each license is bound to." noindex>
+  <section class="container-site py-14 md:py-20">
+    <SectionHead as="h1" size="h1" eyebrow="Licenses" title="My purchases." sub="Downloads, keys and bound MT5 accounts." />
+    <p class="mt-6 max-w-2xl text-fg-2">
+      Sign in with the email you used at checkout and any one of your license keys. There is no password to remember and no account
+      to create.
+    </p>
+    <div class="mt-10"><ManageLicenses client:load /></div>
+    <div class="mt-14 grid grid-cols-1 max-w-4xl gap-6 md:grid-cols-3">
+      <div>
+        <h2 class="text-lg">Binding</h2>
+        <p class="mt-2 text-sm text-fg-2">Each license holds a set number of live and demo MT5 accounts. The first run on an account binds it automatically if a slot is free.</p>
+      </div>
+      <div>
+        <h2 class="text-lg">Changing accounts</h2>
+        <p class="mt-2 text-sm text-fg-2">Release an account to free its slot. Releases count against the yearly change limit shown on each license.</p>
+      </div>
+      <div>
+        <h2 class="text-lg">Offline certificate</h2>
+        <p class="mt-2 text-sm text-fg-2">A signed .lic file listing your bound accounts, for setups where the terminal can’t reach the license server.</p>
+      </div>
+    </div>
+  </section>
+</Base>

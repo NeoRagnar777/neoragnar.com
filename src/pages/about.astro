@@ -1,0 +1,53 @@
+---
+import Base from '@/layouts/Base.astro'
+import SectionHead from '@/components/SectionHead.astro'
+
+const principles = [
+  ['Narrow tools', 'Each tool does one job on positions you already opened. No hidden entry logic, ever.'],
+  ['Behaviour you can read', 'Every product page states, line by line, what the tool does to a position and what it never does.'],
+  ['Evidence as files', 'If test material is published, it is the full report file — not a cropped screenshot.'],
+  ['No pressure selling', 'No countdowns, no fake scarcity, no testimonials you can’t check.'],
+]
+---
+
+<Base title="About" description="Neo Ragnar is an independent, pseudonymous MT5 tool brand. Why it exists, how it works, and why it publishes no profit claims.">
+  <section class="container-site py-14 md:py-20">
+    <SectionHead as="h1" size="h1" eyebrow="About" title="A brand, not a face." sub="The tools carry the name; the work speaks for itself." />
+    <div class="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-[1.2fr_1fr]">
+      <div class="prose">
+        <p>
+          Neo Ragnar makes MetaTrader 5 tools for one part of trading that software is genuinely good at: carrying out a plan you
+          already made. Moving a stop when price reaches a level. Taking part of a position off at a target. Closing everything when
+          the account hits the limit you set — at 3 a.m., on the day you would rather not.
+        </p>
+        <p>
+          It is deliberately not a signal service, a “robot that makes money” or a course. Most of what is sold in this space promises
+          returns. A trade manager can’t honestly promise that, so these tools don’t. They promise to do precisely what their page says,
+          and the pages say it in detail.
+        </p>
+        <h2>Why a pseudonym</h2>
+        <p>
+          The brand is run independently under a pseudonym. Software should be judged on what it does, and that can be checked: the
+          behaviour is documented, the changelog is public, the license rules are written down, and support answers through the form on
+          this site. Payments go through an established payment provider, which verifies the seller’s identity as any provider must —
+          buyers are protected by the provider’s own processes either way.
+        </p>
+        <h2>What “signed 777” means</h2>
+        <p>
+          It is the mark on the work. Every release carries a version number and a changelog entry, and every file is delivered from
+          this site’s own license server.
+        </p>
+      </div>
+      <div class="ruled h-fit">
+        {
+          principles.map(([t, d]) => (
+            <div>
+              <h2 class="text-lg">{t}</h2>
+              <p class="mt-2 text-sm text-fg-2">{d}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

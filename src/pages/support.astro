@@ -1,0 +1,47 @@
+---
+import Base from '@/layouts/Base.astro'
+import SectionHead from '@/components/SectionHead.astro'
+import ContactForm from '@/components/islands/ContactForm'
+
+const faqs = [
+  { q: 'The tool loads but does nothing.', a: 'Check that Algo Trading is on in the toolbar and allowed on the tool’s Common tab, then read the Experts tab — every action and every refusal is logged there with a reason.' },
+  { q: 'The license check fails.', a: 'Add this site’s address under Tools → Options → Expert Advisors → Allow WebRequest for listed URL, then re-attach the tool. If all your account slots are used, release one on My purchases.' },
+  { q: 'I changed broker or account.', a: 'Release the old account on My purchases and bind the new one. Each license allows a set number of changes per year; ask here if you need another.' },
+  { q: 'I lost my license key.', a: 'It is in the email sent after purchase. If you can’t find it, send a message with your order number and the email you used.' },
+]
+---
+
+<Base title="Support" description="Help with installation, licenses, payments and bugs for Neo Ragnar MT5 tools. Contact form — no email address needed.">
+  <section class="container-site py-14 md:py-20">
+    <SectionHead as="h1" size="h1" eyebrow="Support" title="Ask anything." sub="Before or after you buy." />
+    <div class="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-[1.2fr_1fr]">
+      <div class="panel p-6 md:p-8">
+        <ContactForm client:visible />
+        <noscript><p class="mt-4 text-sm text-warn">The contact form needs JavaScript.</p></noscript>
+      </div>
+      <div>
+        <h2 class="t-h3">Quick fixes</h2>
+        <div class="mt-4 border-t border-line">
+          {
+            faqs.map((f) => (
+              <details class="group border-b border-line">
+                <summary class="flex items-center justify-between gap-4 py-4">
+                  {f.q}
+                  <span class="mono text-neon transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                </summary>
+                <p class="pb-4 text-fg-2">{f.a}</p>
+              </details>
+            ))
+          }
+        </div>
+        <ul class="mt-8 space-y-3 text-sm text-fg-2">
+          <li>Support covers installation, settings, licenses, payments and bugs.</li>
+          <li>It does not cover trading advice or what to trade — no one here will tell you that.</li>
+          <li>Messages are answered in English. <span class="text-fg-muted">[Owner: confirm reply-time target before launch.]</span></li>
+          <li>For a bug, include your MT5 build (Help → About), the broker, and the lines from the Experts tab.</li>
+        </ul>
+        <p class="mt-6 text-sm"><a href="/learn/common-mt5-mistakes/" class="text-neon underline">Common MT5 mistakes and their fixes</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

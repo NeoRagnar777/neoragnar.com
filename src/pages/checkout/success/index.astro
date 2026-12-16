@@ -1,0 +1,16 @@
+---
+import Base from '@/layouts/Base.astro'
+import SectionHead from '@/components/SectionHead.astro'
+import OrderStatus from '@/components/islands/OrderStatus'
+---
+
+<Base title="Order confirmation" description="Your order, license keys and downloads." noindex>
+  <section class="container-site max-w-3xl py-14 md:py-20">
+    <SectionHead as="h1" size="h1" eyebrow="Order" title="Thank you." sub="Your licenses and downloads." />
+    <div class="mt-10"><OrderStatus client:load /></div>
+    <p class="mt-10 text-sm text-fg-2">
+      The payment receipt comes from the payment provider. Keep your license keys private — anyone with a key and your email can
+      manage that license.
+    </p>
+  </section>
+</Base>
