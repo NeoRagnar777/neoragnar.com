@@ -1,0 +1,103 @@
+---
+import { NAV, SITE, STORE } from '@/config/site'
+import Logo from './Logo.astro'
+
+const path = Astro.url.pathname
+const isActive = (href: string) => path === href || path.startsWith(href)
+---
+
+<header class="sticky top-0 z-50 border-b border-line bg-bg/95">
+  <div class="container-site flex h-16 items-center justify-between gap-4 md:h-[72px]">
+    <a href="/" class="glitch flex items-center gap-3" aria-label={`${SITE.name} — home`}>
+      <span class="glitch-layer inline-flex"><Logo class="h-8 w-8" /></span>
+      <span class="text-[1.0625rem] tracking-tight">{SITE.name}</span>
+    </a>
+
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex items-center gap-8">
+        {
+          NAV.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class:list={[
+                  'relative py-2 text-[0.9375rem]',
+                  isActive(item.href)
+                    ? 'text-fg after:absolute after:inset-x-0 after:-bottom-[23px] after:h-px after:bg-neon'
+                    : 'text-fg-2 hover:text-fg',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="hidden items-center gap-1 md:flex">
+      {
+        STORE.checkoutEnabled && (
+          <a href="/cart/" class="btn btn-ghost" data-cart-link>
+            Cart <span class="mono text-neon" data-cart-count />
+          </a>
+        )
+      }
+      <a href="/purchases/" class="btn btn-ghost">My purchases</a>
+      <a href="/products/" class="btn btn-primary">
+        Browse tools
+        <svg class="chev" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke="currentColor" stroke-width="1.5"></path></svg>
+      </a>
+    </div>
+
+    <!-- Mobile menu: native <details>, works without JavaScript. -->
+    <details class="group relative md:hidden">
+      <summary class="flex h-11 w-11 items-center justify-center rounded-full bg-strong text-fg" aria-label="Open menu">
+        <svg class="h-5 w-5 group-open:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg>
+        <svg class="hidden h-5 w-5 group-open:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </summary>
+      <nav aria-label="Mobile" class="panel absolute right-0 top-14 w-[min(18rem,calc(100vw-2.5rem))] p-2 shadow-2xl shadow-black">
+        <ul>
+          {
+            NAV.map((item) => (
+              <li>
+                <a
+                  href={item.href}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  class:list={['block rounded-lg px-4 py-3 text-base hover:bg-raised', isActive(item.href) ? 'text-neon' : 'text-fg']}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+          {
+            STORE.checkoutEnabled && (
+              <li>
+                <a href="/cart/" class="block rounded-lg px-4 py-3 text-base text-fg hover:bg-raised">
+                  Cart <span class="mono text-neon" data-cart-count />
+                </a>
+              </li>
+            )
+          }
+          <li><a href="/purchases/" class="block rounded-lg px-4 py-3 text-base text-fg-2 hover:bg-raised">My purchases</a></li>
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+{
+  STORE.checkoutEnabled && (
+    <script>
+      import { cartCount, onCartChange } from '@/lib/cart'
+      const paint = () => {
+        const n = cartCount()
+        document.querySelectorAll('[data-cart-count]').forEach((el) => (el.textContent = n ? `(${n})` : ''))
+      }
+      paint()
+      onCartChange(paint)
+    </script>
+  )
+}
